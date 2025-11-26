@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>are you 23 yet? 💛</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Public Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ebebe6;
+      --card: #f7f6f1;
+      --accent: #f3a6c4;
+      --accent-soft: #f7cddd;
+      --text-main: #403e3e;
+      --correct: #7bd88f;
+      --present: #ffe26f;
+      --absent: #d3d3e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      font-family: "Public Sans", sans-serif;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      border: 1px solid #dddacb;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      font-size: 17px;
+    }
+
+    .heart { font-size: 18px; }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6b6660;
+      margin-top: 4px;
+    }
+
+    .level-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      margin-top: 8px;
+      background: #fff;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7b6b5b;
+    }
+
+    .board {
+      margin: 16px auto 10px;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 4px;
+      max-width: 340px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .tile {
+      width: 100%;
+      padding-top: 100%;
+      position: relative;
+      border-radius: 10px;
+      border: 2px solid #e0dbc9;
+      background: #fdfcf7;
+      font-weight: 700;
+      font-size: 20px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+    }
+
+    .tile-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tile.filled { background: #fff7fb; border-color: var(--accent-soft); }
+
+    .tile.correct { background: var(--correct); border-color: #54b96c; color: #17351f; }
+    .tile.present { background: var(--present); border-color: #e1be40; color: #3c3211; }
+    .tile.absent { background: var(--absent); border-color: #b2b5cf; color: #36364a; }
+
+    .keyboard {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .kb-row { display: flex; justify-content: center; gap: 4px; }
+
+    .key {
+      padding: 6px 8px;
+      min-width: 25px;
+      border-radius: 999px;
+      border: none;
+      background: #f0e7df;
+      color: #403e3e;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.08s;
+    }
+
+    .key.wide { padding: 6px 12px; font-size: 11px; }
+
+    .message-bar {
+      text-align: center;
+      min-height: 22px;
+      font-size: 12px;
+      color: #6b6660;
+    }
+
+    .next-btn {
+      display: none;
+      margin: 8px auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    .shake { animation: shake 0.25s 2; }
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <div class="header">
+    <div class="title-row">
+      <span class="heart">🐱</span>
+      <div class="title">are you 23 yet?</div>
+      <span class="heart">💛</span>
+    </div>
+    <div class="subtitle" id="subtitle">Level 1</div>
+    <div class="level-pill" id="level-pill">
+      I’m not supposed to give hints in Wordle, right? So no hint for this one.
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="message-bar" id="message"></div>
+  <button class="next-btn" id="next-btn">Next word ➜</button>
+  <div class="keyboard" id="keyboard"></div>
+</div>
+
+<script>
+  const targetWords = ["SHIRT", "MINTS", "ROAST", "MUSIC", "STUCK"];
+  const levelHints = [
+    "I’m not supposed to give hints in Wordle, right? So no hint for this one.",
+    "What do you know about classical conditioning?",
+    "___ or heartbreak?",
+    "Something that started it all.",
+    "Only Alex Turner could describe this feeling."
+  ];
+
+  const boardEl = document.getElementById("board");
+  const messageEl = document.getElementById("message");
+  const keyboardEl = document.getElementById("keyboard");
+  const nextBtn = document.getElementById("next-btn");
+  const subtitleEl = document.getElementById("subtitle");
+  const levelPillEl = document.getElementById("level-pill");
+
+  let currentLevel = 0;
+  let currentWord = targetWords[currentLevel];
+  let grid = [];
+  let currentRow = 0, currentCol = 0;
+  let locked = false;
+
+  function initBoard() {
+    boardEl.innerHTML = "";
+    grid = [];
+
+    for (let r = 0; r < 6; r++) {
+      const row = document.createElement("div");
+      row.className = "row";
+      const rowCells = [];
+
+      for (let c = 0; c < 5; c++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        const inner = document.createElement("div");
+        inner.className = "tile-inner";
+        tile.appendChild(inner);
+        row.appendChild(tile);
+        rowCells.push({ tile, inner, letter: "" });
+      }
+
+      boardEl.appendChild(row);
+      grid.push(rowCells);
+    }
+
+    currentRow = 0;
+    currentCol = 0;
+  }
+
+  function initKeyboard() {
+    keyboardEl.innerHTML = "";
+
+    const layout = ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
+    layout.forEach((letters, i) => {
+      const row = document.createElement("div");
+      row.className = "kb-row";
+
+      if (i === 2) row.appendChild(makeKey("ENTER","ENTER",true));
+      letters.split("").forEach(ch => row.appendChild(makeKey(ch,ch,false)));
+      if (i === 2) row.appendChild(makeKey("BACK","⌫",true));
+
+      keyboardEl.appendChild(row);
+    });
+  }
+
+  function makeKey(id,label,wide) {
+    const btn = document.createElement("button");
+    btn.className = "key" + (wide ? " wide": "");
+    btn.dataset.key = id;
+    btn.textContent = label;
+    btn.onclick = () => handleKey(id);
+    return btn;
+  }
+
+  function handleKey(k) {
+    if (locked) return;
+
+    if (k === "ENTER") return submit();
+    if (k === "BACK") return back();
+    if (/^[A-Z]$/.test(k)) return typeLetter(k);
+  }
+
+  function typeLetter(l) {
+    if (currentCol >= 5) return;
+    const cell = grid[currentRow][currentCol];
+    cell.letter = l;
+    cell.inner.textContent = l;
+    cell.tile.classList.add("filled");
+    currentCol++;
+  }
+
+  function back() {
+    if (currentCol === 0) return;
+    currentCol--;
+    const cell = grid[currentRow][currentCol];
+    cell.letter = "";
+    cell.inner.textContent = "";
+    cell.tile.classList.remove("filled");
+  }
+
+  function submit() {
+    if (currentCol < 5) return shake(currentRow);
+
+    const guess = grid[currentRow].map(c => c.letter).join("");
+    reveal(guess);
+  }
+
+  function shake(idx) {
+    const row = boardEl.children[idx];
+    row.classList.add("shake");
+    setTimeout(() => row.classList.remove("shake"), 300);
+  }
+
+  function reveal(guess) {
+    locked = true;
+    const result = [];
+    const target = currentWord.split("");
+
+    for (let i=0;i<5;i++){
+      if (guess[i]===target[i]) { result[i]="correct"; target[i]=null; }
+    }
+
+    for (let i=0;i<5;i++){
+      if (!result[i]){
+        const idx = target.indexOf(guess[i]);
+        if (idx>-1){ result[i]="present"; target[idx]=null; }
+        else result[i]="absent";
+      }
+    }
+
+    result.forEach((s,i)=>{
+      const cell = grid[currentRow][i];
+      setTimeout(()=> cell.tile.classList.add(s), i*150);
+    });
+
+    setTimeout(()=>{
+      if (guess === currentWord) {
+        messageEl.innerHTML = "<strong>Admire the puzzle (or your girlfriend).</strong>";
+        if (currentLevel < 4) nextBtn.style.display="block";
+      } else if (currentRow === 5) {
+        messageEl.innerHTML = "<strong>The word was "+currentWord+".</strong>";
+        if (currentLevel < 4) nextBtn.style.display="block";
+      } else {
+        currentRow++;
+        currentCol=0;
+        locked=false;
+        messageEl.textContent="";
+      }
+    }, 900);
+  }
+
+  nextBtn.onclick = () => {
+    currentLevel++;
+    currentWord = targetWords[currentLevel];
+    subtitleEl.textContent = "Level " + (currentLevel+1);
+    levelPillEl.textContent = levelHints[currentLevel];
+    nextBtn.style.display="none";
+    messageEl.textContent="";
+    initBoard();
+    locked=false;
+  };
+
+  initBoard();
+  initKeyboard();
+</script>
+</body>
+</html>
